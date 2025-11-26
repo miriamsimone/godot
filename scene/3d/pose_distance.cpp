@@ -231,13 +231,10 @@ PoseDistance::ConstraintType PoseDistance::get_constraint_type(const StringName 
 }
 
 Vector3 PoseDistance::get_hinge_axis(const StringName &p_bone_name) const {
-	// Create SkeletonProfileHumanoid to get reference pose
-	Ref<SkeletonProfileHumanoid> profile;
-	profile.instantiate();
-
-	int bone_idx = profile->find_bone(p_bone_name);
+	// Use cached skeleton profile to get reference pose
+	int bone_idx = skeleton_profile->find_bone(p_bone_name);
 	if (bone_idx >= 0) {
-		Transform3D ref_pose = profile->get_reference_pose(bone_idx);
+		Transform3D ref_pose = skeleton_profile->get_reference_pose(bone_idx);
 		// For most hinge joints, rotation happens around the local Z-axis
 		// This is the standard in Godot's humanoid skeleton
 		return ref_pose.basis.get_column(2).normalized();
@@ -330,6 +327,7 @@ real_t PoseDistance::compute_configuration_difficulty(const StringName &p_bone_n
 PoseDistance::PoseDistance() {
 	ERR_FAIL_COND_MSG(singleton != nullptr, "PoseDistance singleton already exists.");
 	singleton = this;
+	skeleton_profile.instantiate();
 	_initialize_rom_limits();
 	_initialize_joint_couplings();
 }

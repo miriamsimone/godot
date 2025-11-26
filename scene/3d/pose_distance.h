@@ -33,6 +33,7 @@
 #include "core/object/object.h"
 #include "core/templates/hash_map.h"
 #include "scene/3d/skeleton_3d.h"
+#include "scene/resources/skeleton_profile.h"
 
 class PoseDistance : public Object {
 	GDCLASS(PoseDistance, Object);
@@ -46,6 +47,9 @@ public:
 
 private:
 	static PoseDistance *singleton;
+
+	// Cached skeleton profile for reference poses
+	Ref<SkeletonProfileHumanoid> skeleton_profile;
 
 	// ROM limits in degrees for each joint
 	HashMap<StringName, real_t> rom_limits;
