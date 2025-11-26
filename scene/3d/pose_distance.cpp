@@ -38,9 +38,8 @@ PoseDistance *PoseDistance::singleton = nullptr;
 void PoseDistance::_initialize_rom_limits() {
 	// Initialize ROM limits based on SkeletonProfileHumanoid bones
 	// Values in degrees based on human anatomical range of motion
-	// Most joints default to MUSCLE constraint type
 
-	// Spine and neck (MUSCLE - default)
+	// Spine and neck
 	rom_limits["Root"] = 360.0; // Root can rotate freely
 	rom_limits["Hips"] = 120.0; // Hip flexion
 	rom_limits["Spine"] = 60.0; // Spine flexion
@@ -49,33 +48,16 @@ void PoseDistance::_initialize_rom_limits() {
 	rom_limits["Neck"] = 50.0; // Neck flexion
 	rom_limits["Head"] = 50.0; // Head rotation
 
-	constraint_types["Root"] = MUSCLE;
-	constraint_types["Hips"] = MUSCLE;
-	constraint_types["Spine"] = MUSCLE;
-	constraint_types["Chest"] = MUSCLE;
-	constraint_types["UpperChest"] = MUSCLE;
-	constraint_types["Neck"] = MUSCLE;
-	constraint_types["Head"] = MUSCLE;
-
-	// Face (limited motion) - MUSCLE
+	// Face (limited motion)
 	rom_limits["LeftEye"] = 45.0;
 	rom_limits["RightEye"] = 45.0;
 	rom_limits["Jaw"] = 35.0;
 
-	constraint_types["LeftEye"] = MUSCLE;
-	constraint_types["RightEye"] = MUSCLE;
-	constraint_types["Jaw"] = MUSCLE;
-
 	// Left arm
-	rom_limits["LeftShoulder"] = 180.0; // Shoulder flexion/abduction - MUSCLE
-	rom_limits["LeftUpperArm"] = 180.0; // Shoulder joint - MUSCLE
-	rom_limits["LeftLowerArm"] = 145.0; // Elbow flexion - HYBRID
-	rom_limits["LeftHand"] = 80.0; // Wrist flexion/extension - BONE
-
-	constraint_types["LeftShoulder"] = MUSCLE;
-	constraint_types["LeftUpperArm"] = MUSCLE;
-	constraint_types["LeftLowerArm"] = HYBRID; // Elbow: flexion (muscle) vs extension (bone)
-	constraint_types["LeftHand"] = BONE; // Wrist: hard bone stop
+	rom_limits["LeftShoulder"] = 180.0; // Shoulder flexion/abduction
+	rom_limits["LeftUpperArm"] = 180.0; // Shoulder joint
+	rom_limits["LeftLowerArm"] = 145.0; // Elbow flexion
+	rom_limits["LeftHand"] = 80.0; // Wrist flexion/extension
 
 	// Right arm (mirror of left)
 	rom_limits["RightShoulder"] = 180.0;
@@ -83,12 +65,7 @@ void PoseDistance::_initialize_rom_limits() {
 	rom_limits["RightLowerArm"] = 145.0;
 	rom_limits["RightHand"] = 80.0;
 
-	constraint_types["RightShoulder"] = MUSCLE;
-	constraint_types["RightUpperArm"] = MUSCLE;
-	constraint_types["RightLowerArm"] = HYBRID;
-	constraint_types["RightHand"] = BONE;
-
-	// Left hand fingers (MUSCLE - default for all)
+	// Left hand fingers
 	rom_limits["LeftThumbMetacarpal"] = 50.0;
 	rom_limits["LeftThumbProximal"] = 80.0;
 	rom_limits["LeftThumbDistal"] = 80.0;
@@ -105,23 +82,7 @@ void PoseDistance::_initialize_rom_limits() {
 	rom_limits["LeftLittleIntermediate"] = 100.0;
 	rom_limits["LeftLittleDistal"] = 90.0;
 
-	constraint_types["LeftThumbMetacarpal"] = MUSCLE;
-	constraint_types["LeftThumbProximal"] = MUSCLE;
-	constraint_types["LeftThumbDistal"] = MUSCLE;
-	constraint_types["LeftIndexProximal"] = MUSCLE;
-	constraint_types["LeftIndexIntermediate"] = MUSCLE;
-	constraint_types["LeftIndexDistal"] = MUSCLE;
-	constraint_types["LeftMiddleProximal"] = MUSCLE;
-	constraint_types["LeftMiddleIntermediate"] = MUSCLE;
-	constraint_types["LeftMiddleDistal"] = MUSCLE;
-	constraint_types["LeftRingProximal"] = MUSCLE;
-	constraint_types["LeftRingIntermediate"] = MUSCLE;
-	constraint_types["LeftRingDistal"] = MUSCLE;
-	constraint_types["LeftLittleProximal"] = MUSCLE;
-	constraint_types["LeftLittleIntermediate"] = MUSCLE;
-	constraint_types["LeftLittleDistal"] = MUSCLE;
-
-	// Right hand fingers (mirror of left) - MUSCLE
+	// Right hand fingers (mirror of left)
 	rom_limits["RightThumbMetacarpal"] = 50.0;
 	rom_limits["RightThumbProximal"] = 80.0;
 	rom_limits["RightThumbDistal"] = 80.0;
@@ -138,43 +99,17 @@ void PoseDistance::_initialize_rom_limits() {
 	rom_limits["RightLittleIntermediate"] = 100.0;
 	rom_limits["RightLittleDistal"] = 90.0;
 
-	constraint_types["RightThumbMetacarpal"] = MUSCLE;
-	constraint_types["RightThumbProximal"] = MUSCLE;
-	constraint_types["RightThumbDistal"] = MUSCLE;
-	constraint_types["RightIndexProximal"] = MUSCLE;
-	constraint_types["RightIndexIntermediate"] = MUSCLE;
-	constraint_types["RightIndexDistal"] = MUSCLE;
-	constraint_types["RightMiddleProximal"] = MUSCLE;
-	constraint_types["RightMiddleIntermediate"] = MUSCLE;
-	constraint_types["RightMiddleDistal"] = MUSCLE;
-	constraint_types["RightRingProximal"] = MUSCLE;
-	constraint_types["RightRingIntermediate"] = MUSCLE;
-	constraint_types["RightRingDistal"] = MUSCLE;
-	constraint_types["RightLittleProximal"] = MUSCLE;
-	constraint_types["RightLittleIntermediate"] = MUSCLE;
-	constraint_types["RightLittleDistal"] = MUSCLE;
-
 	// Left leg
-	rom_limits["LeftUpperLeg"] = 120.0; // Hip flexion - MUSCLE
-	rom_limits["LeftLowerLeg"] = 135.0; // Knee flexion - HYBRID
-	rom_limits["LeftFoot"] = 50.0; // Ankle plantarflexion - BONE
-	rom_limits["LeftToes"] = 45.0; // MUSCLE
-
-	constraint_types["LeftUpperLeg"] = MUSCLE;
-	constraint_types["LeftLowerLeg"] = HYBRID; // Knee: flexion (muscle) vs extension (bone)
-	constraint_types["LeftFoot"] = BONE; // Ankle: hard bone stop
-	constraint_types["LeftToes"] = MUSCLE;
+	rom_limits["LeftUpperLeg"] = 120.0; // Hip flexion
+	rom_limits["LeftLowerLeg"] = 135.0; // Knee flexion
+	rom_limits["LeftFoot"] = 50.0; // Ankle plantarflexion
+	rom_limits["LeftToes"] = 45.0;
 
 	// Right leg (mirror of left)
 	rom_limits["RightUpperLeg"] = 120.0;
 	rom_limits["RightLowerLeg"] = 135.0;
 	rom_limits["RightFoot"] = 50.0;
 	rom_limits["RightToes"] = 45.0;
-
-	constraint_types["RightUpperLeg"] = MUSCLE;
-	constraint_types["RightLowerLeg"] = HYBRID;
-	constraint_types["RightFoot"] = BONE;
-	constraint_types["RightToes"] = MUSCLE;
 }
 
 void PoseDistance::_initialize_joint_couplings() {
@@ -199,15 +134,11 @@ void PoseDistance::_initialize_joint_couplings() {
 
 void PoseDistance::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_rom_limit", "bone_name"), &PoseDistance::get_rom_limit);
-	ClassDB::bind_method(D_METHOD("get_constraint_type", "bone_name"), &PoseDistance::get_constraint_type);
+	ClassDB::bind_method(D_METHOD("get_joint_physics_settings", "bone_name"), &PoseDistance::get_joint_physics_settings);
 	ClassDB::bind_method(D_METHOD("get_hinge_axis", "bone_name"), &PoseDistance::get_hinge_axis);
 	ClassDB::bind_method(D_METHOD("get_signed_angle", "bone_name", "rotation"), &PoseDistance::get_signed_angle);
 	ClassDB::bind_method(D_METHOD("get_coupled_angle", "parent_bone", "parent_angle", "child_bone"), &PoseDistance::get_coupled_angle);
 	ClassDB::bind_method(D_METHOD("compute_configuration_difficulty", "bone_name", "rotation"), &PoseDistance::compute_configuration_difficulty);
-
-	BIND_ENUM_CONSTANT(MUSCLE);
-	BIND_ENUM_CONSTANT(BONE);
-	BIND_ENUM_CONSTANT(HYBRID);
 }
 
 PoseDistance *PoseDistance::get_singleton() {
@@ -222,12 +153,38 @@ real_t PoseDistance::get_rom_limit(const StringName &p_bone_name) const {
 	return 90.0;
 }
 
-PoseDistance::ConstraintType PoseDistance::get_constraint_type(const StringName &p_bone_name) const {
-	if (constraint_types.has(p_bone_name)) {
-		return constraint_types[p_bone_name];
+Dictionary PoseDistance::get_joint_physics_settings(const StringName &p_bone_name) const {
+	Dictionary settings;
+
+	// Wrists, ankles: Hard bone stops
+	if (p_bone_name == "LeftHand" || p_bone_name == "RightHand" ||
+			p_bone_name == "LeftFoot" || p_bone_name == "RightFoot") {
+		settings["softness"] = 0.2;
+		settings["relaxation"] = 1.0;
+		settings["bias"] = 0.5;
+		settings["damping"] = 2.0;
+		settings["spring_stiffness"] = 0.0;
+		return settings;
 	}
-	// Default to MUSCLE for unknown bones
-	return MUSCLE;
+
+	// Elbows, knees: Hybrid (medium stiffness)
+	if (p_bone_name == "LeftLowerArm" || p_bone_name == "RightLowerArm" ||
+			p_bone_name == "LeftLowerLeg" || p_bone_name == "RightLowerLeg") {
+		settings["softness"] = 0.5;
+		settings["relaxation"] = 1.0;
+		settings["bias"] = 0.4;
+		settings["damping"] = 1.5;
+		settings["spring_stiffness"] = 0.0;
+		return settings;
+	}
+
+	// Default: Muscle-like (soft springs) for shoulders, hips, spine, fingers
+	settings["softness"] = 0.8;
+	settings["relaxation"] = 1.0;
+	settings["bias"] = 0.3;
+	settings["damping"] = 1.0;
+	settings["spring_stiffness"] = 0.0;
+	return settings;
 }
 
 Vector3 PoseDistance::get_hinge_axis(const StringName &p_bone_name) const {
@@ -294,31 +251,26 @@ real_t PoseDistance::compute_configuration_difficulty(const StringName &p_bone_n
 	// 0.0 = neutral/comfortable, 1.0 = at limit
 	real_t difficulty = CLAMP(angle_deg / rom_limit, 0.0, 1.0);
 
-	// Get constraint type for this bone (default to MUSCLE if not set)
-	ConstraintType type = MUSCLE;
-	if (constraint_types.has(p_bone_name)) {
-		type = constraint_types[p_bone_name];
-	}
+	// Get physics settings to determine difficulty curve
+	Dictionary settings = get_joint_physics_settings(p_bone_name);
+	real_t softness = settings.get("softness", 0.8);
 
-	// Apply different difficulty curves based on constraint type
-	switch (type) {
-		case MUSCLE:
-			// Smoothstep: gradual spring-like resistance
-			// Good for muscle/tissue-limited joints (shoulders, hips, neck, fingers)
-			difficulty = difficulty * difficulty * (3.0 - 2.0 * difficulty);
-			break;
-
-		case BONE:
-			// Steep exponential: gentle until very close, then hard wall
-			// Good for bone-limited joints (wrists, ankles)
-			difficulty = Math::pow(difficulty, (real_t)5.0);
-			break;
-
-		case HYBRID:
-			// Intermediate curve: steeper than muscle, softer than bone
-			// Good for joints with mixed constraints (elbows, knees)
-			difficulty = Math::pow(difficulty, (real_t)3.0);
-			break;
+	// Apply curve based on softness value:
+	// High softness (0.7-0.9) = gradual muscle-like curve
+	// Medium softness (0.4-0.6) = intermediate
+	// Low softness (0.1-0.3) = hard bone wall
+	if (softness >= 0.7) {
+		// Smoothstep: gradual spring-like resistance
+		// Good for muscle/tissue-limited joints (shoulders, hips, neck, fingers)
+		difficulty = difficulty * difficulty * (3.0 - 2.0 * difficulty);
+	} else if (softness <= 0.3) {
+		// Steep exponential: gentle until very close, then hard wall
+		// Good for bone-limited joints (wrists, ankles)
+		difficulty = Math::pow(difficulty, (real_t)5.0);
+	} else {
+		// Intermediate curve: steeper than muscle, softer than bone
+		// Good for joints with mixed constraints (elbows, knees)
+		difficulty = Math::pow(difficulty, (real_t)3.0);
 	}
 
 	return difficulty;

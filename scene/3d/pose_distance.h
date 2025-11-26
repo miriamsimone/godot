@@ -38,13 +38,6 @@
 class PoseDistance : public Object {
 	GDCLASS(PoseDistance, Object);
 
-public:
-	enum ConstraintType {
-		MUSCLE, // Smooth spring-like resistance (shoulders, hips, spine, neck, fingers)
-		BONE,   // Hard stop (wrists, ankles)
-		HYBRID  // Intermediate behavior (elbows, knees - between muscle and bone)
-	};
-
 private:
 	static PoseDistance *singleton;
 
@@ -53,9 +46,6 @@ private:
 
 	// ROM limits in degrees for each joint
 	HashMap<StringName, real_t> rom_limits;
-
-	// Constraint types for each joint
-	HashMap<StringName, ConstraintType> constraint_types;
 
 	// Joint coupling for kinematic chains
 	struct JointCoupling {
@@ -76,8 +66,9 @@ public:
 	// Get the ROM limit in degrees for a specific bone
 	real_t get_rom_limit(const StringName &p_bone_name) const;
 
-	// Get the constraint type for a specific bone
-	ConstraintType get_constraint_type(const StringName &p_bone_name) const;
+	// Get recommended physics settings for a bone's joint (for use with PhysicalBone3D)
+	// Returns Dictionary with keys: softness, relaxation, bias, damping, spring_stiffness
+	Dictionary get_joint_physics_settings(const StringName &p_bone_name) const;
 
 	// Get the hinge axis for a bone from SkeletonProfileHumanoid reference pose
 	Vector3 get_hinge_axis(const StringName &p_bone_name) const;
@@ -97,5 +88,3 @@ public:
 	PoseDistance();
 	~PoseDistance();
 };
-
-VARIANT_ENUM_CAST(PoseDistance::ConstraintType);
