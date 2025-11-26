@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MovementQualityAnalyzer" inherits="SkeletonModifier3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Analyzes skeleton movement quality to distinguish between integrated (whole-body) and isolated (single-joint) movement patterns.
+	</brief_description>
+	<description>
+		MovementQualityAnalyzer is a [SkeletonModifier3D] that tracks bone velocities and analyzes the flow of kinetic energy through the skeleton. It detects two distinct movement patterns:
+		[b]Integrated Movement:[/b] Coordinated whole-body movement where energy flows smoothly through the kinetic chain (e.g., natural walking, reaching, dancing). Characterized by high coherence and broad body participation.
+		[b]Isolated Movement:[/b] Mechanical single-joint movement where energy is blocked at specific joints (e.g., robotic arm motion, tension-restricted movement). Characterized by low coherence or limited body participation.
+		The analyzer uses a cotangent bundle approach, comparing only two consecutive frames (previous and current) to calculate joint velocities and energy flow metrics. This makes it suitable for real-time applications like animation blending, movement training, and procedural animation systems.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="velocity_threshold" type="float" setter="set_velocity_threshold" getter="get_velocity_threshold" default="0.01">
+			Minimum joint velocity (in units/second) required for a bone to be considered "active". Joints moving slower than this threshold are treated as stationary and excluded from analysis. Lower values increase sensitivity to subtle movements but may detect noise. Typical values: 0.01-0.1 units/second.
+		</member>
+	</members>
+	<signals>
+		<signal name="integrated_movement_detected">
+			<param index="0" name="magnitude" type="float" />
+			<param index="1" name="coherence" type="float" />
+			<param index="2" name="integration" type="float" />
+			<param index="3" name="active_joints" type="PackedInt32Array" />
+			<description>
+				Emitted when coordinated whole-body movement is detected (coherence > 0.6 and integration > 0.2). Parameters: [code]magnitude[/code] - maximum joint velocity (units/second), [code]coherence[/code] - energy flow smoothness (0-1, where 1.0 = perfect flow), [code]integration[/code] - body participation ratio (0-1, active joints / total joints), [code]active_joints[/code] - indices of bones moving above threshold.
+			</description>
+		</signal>
+		<signal name="isolated_movement_detected">
+			<param index="0" name="magnitude" type="float" />
+			<param index="1" name="coherence" type="float" />
+			<param index="2" name="integration" type="float" />
+			<description>
+				Emitted when isolated mechanical movement is detected (coherence ≤ 0.6 or integration ≤ 0.2). Indicates energy blockage or restricted body participation. Parameters: [code]magnitude[/code] - maximum joint velocity, [code]coherence[/code] - energy flow smoothness (low values indicate blockage), [code]integration[/code] - body participation ratio (low values indicate single-joint movement).
+			</description>
+		</signal>
+	</signals>
+</class>
