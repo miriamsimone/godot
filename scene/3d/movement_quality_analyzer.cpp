@@ -46,7 +46,8 @@ void MovementQualityAnalyzer::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("isolated_movement_detected",
 			PropertyInfo(Variant::FLOAT, "magnitude"),
 			PropertyInfo(Variant::FLOAT, "coherence"),
-			PropertyInfo(Variant::FLOAT, "integration")));
+			PropertyInfo(Variant::FLOAT, "integration"),
+			PropertyInfo(Variant::PACKED_INT32_ARRAY, "active_joints")));
 }
 
 void MovementQualityAnalyzer::set_velocity_threshold(float p_threshold) {
@@ -91,13 +92,13 @@ void MovementQualityAnalyzer::_process_modification(double p_delta) {
 	EnergyFlow flow = analyze_energy_transfer(current_pose, previous_pose, p_delta);
 
 	// Emit appropriate signal based on movement quality
-	// Integrated movement: high coherence (>0.6) and reasonable body participation (>0.2)
-	// Isolated movement: low coherence or low integration
+	// Integrated movement: high coherence (>0.6), reasonable body participation (>0.2), and multiple joints (>1)
+	// Isolated movement: single joint or low coherence or low integration
 	if (flow.magnitude > velocity_threshold) {
-		if (flow.coherence > 0.6f && flow.integration > 0.2f) {
+		if (flow.coherence > 0.6f && flow.integration > 0.2f && flow.active_joints.size() > 1) {
 			emit_signal("integrated_movement_detected", flow.magnitude, flow.coherence, flow.integration, flow.active_joints);
 		} else {
-			emit_signal("isolated_movement_detected", flow.magnitude, flow.coherence, flow.integration);
+			emit_signal("isolated_movement_detected", flow.magnitude, flow.coherence, flow.integration, flow.active_joints);
 		}
 	}
 
@@ -184,6 +185,35 @@ float MovementQualityAnalyzer::compute_flow_coherence(
 	float min_ratio = 1.0f;
 	const float EPSILON = 0.0001f;
 
+	// Check for gaps in the kinetic chain indicating blocked/frozen joints
+	// Key insight: In integrated movement, energy should flow from proximal (root) to distal (extremities)
+	// If only distal joints are active while proximal joints are frozen, that's isolated/blocked movement
+
+	if (p_active_joints.size() > 0) {
+		int first_active = p_active_joints[0];
+
+		// If there's a large gap before the first active joint, it means proximal joints are frozen
+		// This is a clear sign of blocked movement (e.g., frozen pelvis/spine with only arms moving)
+		if (first_active > 2) {  // More than 2 frozen proximal joints
+			// Severe penalty for frozen root joints
+			// The further from root the movement starts, the worse the coherence
+			min_ratio = MIN(min_ratio, 0.2f / float(first_active));
+		}
+
+		// Also check for gaps between consecutive active joints
+		for (int i = 1; i < p_active_joints.size(); i++) {
+			int prev_joint = p_active_joints[i - 1];
+			int curr_joint = p_active_joints[i];
+
+			int gap = curr_joint - prev_joint;
+			if (gap > 1) {
+				// Gap in middle of chain = blocked joints
+				min_ratio = MIN(min_ratio, 1.0f / float(gap));
+			}
+		}
+	}
+
+	// Then check energy ratios between consecutive active joints
 	for (int i = 1; i < p_active_joints.size(); i++) {
 		if (weighted_energies[i - 1] > EPSILON) {
 			float ratio = weighted_energies[i] / weighted_energies[i - 1];
