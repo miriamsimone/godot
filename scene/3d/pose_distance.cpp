@@ -177,9 +177,32 @@ void PoseDistance::_initialize_rom_limits() {
 	constraint_types["RightToes"] = MUSCLE;
 }
 
+void PoseDistance::_initialize_joint_couplings() {
+	// Initialize kinematic chain couplings based on biomechanics
+	// Format: child_bone -> {neutral_angle, coupling_strength}
+
+	// Arm coupling: Shoulder rotation influences elbow
+	// When shoulder swings back (+), elbow extends (smaller angle)
+	// When shoulder swings forward (-), elbow flexes (larger angle)
+	JointCoupling elbow_coupling;
+	elbow_coupling.neutral_angle = 27.5; // Elbow angle when shoulder at 0°
+	elbow_coupling.coupling_strength = 0.375; // How much shoulder influences elbow
+
+	joint_couplings["LeftLowerArm"] = elbow_coupling;
+	joint_couplings["RightLowerArm"] = elbow_coupling;
+
+	// Could add more couplings here:
+	// - Hip influences knee
+	// - Wrist follows elbow
+	// - etc.
+}
+
 void PoseDistance::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_rom_limit", "bone_name"), &PoseDistance::get_rom_limit);
 	ClassDB::bind_method(D_METHOD("get_constraint_type", "bone_name"), &PoseDistance::get_constraint_type);
+	ClassDB::bind_method(D_METHOD("get_hinge_axis", "bone_name"), &PoseDistance::get_hinge_axis);
+	ClassDB::bind_method(D_METHOD("get_signed_angle", "bone_name", "rotation"), &PoseDistance::get_signed_angle);
+	ClassDB::bind_method(D_METHOD("get_coupled_angle", "parent_bone", "parent_angle", "child_bone"), &PoseDistance::get_coupled_angle);
 	ClassDB::bind_method(D_METHOD("compute_configuration_difficulty", "bone_name", "rotation"), &PoseDistance::compute_configuration_difficulty);
 
 	BIND_ENUM_CONSTANT(MUSCLE);
@@ -205,6 +228,60 @@ PoseDistance::ConstraintType PoseDistance::get_constraint_type(const StringName 
 	}
 	// Default to MUSCLE for unknown bones
 	return MUSCLE;
+}
+
+Vector3 PoseDistance::get_hinge_axis(const StringName &p_bone_name) const {
+	// Create SkeletonProfileHumanoid to get reference pose
+	Ref<SkeletonProfileHumanoid> profile;
+	profile.instantiate();
+
+	int bone_idx = profile->find_bone(p_bone_name);
+	if (bone_idx >= 0) {
+		Transform3D ref_pose = profile->get_reference_pose(bone_idx);
+		// For most hinge joints, rotation happens around the local Z-axis
+		// This is the standard in Godot's humanoid skeleton
+		return ref_pose.basis.get_column(2).normalized();
+	}
+
+	// Default to global Z-axis if bone not found
+	return Vector3(0, 0, 1);
+}
+
+real_t PoseDistance::get_signed_angle(const StringName &p_bone_name, const Quaternion &p_rotation) const {
+	// Get the hinge axis for this bone
+	Vector3 hinge_axis = get_hinge_axis(p_bone_name);
+
+	// Convert quaternion to axis-angle representation
+	Vector3 quat_axis;
+	real_t quat_angle;
+	p_rotation.get_axis_angle(quat_axis, quat_angle);
+
+	// Project the rotation onto the hinge axis to get signed angle
+	// The sign tells us if it's flexion (+) or extension (-)
+	real_t projected_rotation = quat_axis.dot(hinge_axis);
+	real_t signed_angle_rad = quat_angle * SIGN(projected_rotation);
+
+	// Convert to degrees
+	return Math::rad_to_deg(signed_angle_rad);
+}
+
+real_t PoseDistance::get_coupled_angle(const StringName &p_parent_bone, real_t p_parent_angle, const StringName &p_child_bone) const {
+	// Check if this child bone has a coupling defined
+	if (!joint_couplings.has(p_child_bone)) {
+		// No coupling defined, return neutral angle (0)
+		return 0.0;
+	}
+
+	const JointCoupling &coupling = joint_couplings[p_child_bone];
+
+	// Calculate coupled angle based on parent's rotation
+	// Formula: child_angle = neutral + (parent_angle * coupling_strength)
+	// Example: elbow = 27.5 + (shoulder * 0.375)
+	//   - shoulder at +60° (back) → elbow = 27.5 + 22.5 = 50° (straighter)
+	//   - shoulder at -60° (forward) → elbow = 27.5 - 22.5 = 5° (more bent)
+	real_t coupled_angle = coupling.neutral_angle + (p_parent_angle * coupling.coupling_strength);
+
+	return coupled_angle;
 }
 
 real_t PoseDistance::compute_configuration_difficulty(const StringName &p_bone_name, const Quaternion &p_rotation) const {
@@ -254,6 +331,7 @@ PoseDistance::PoseDistance() {
 	ERR_FAIL_COND_MSG(singleton != nullptr, "PoseDistance singleton already exists.");
 	singleton = this;
 	_initialize_rom_limits();
+	_initialize_joint_couplings();
 }
 
 PoseDistance::~PoseDistance() {
