@@ -254,6 +254,7 @@
 #include "scene/3d/visible_on_screen_notifier_3d.h"
 #include "scene/3d/voxel_gi.h"
 #include "scene/3d/world_environment.h"
+#include "scene/3d/pose_distance.h"
 #include "scene/animation/root_motion_view.h"
 #include "scene/resources/3d/fog_material.h"
 #include "scene/resources/3d/importer_mesh.h"
@@ -361,6 +362,8 @@ static Ref<ResourceFormatLoaderShader> resource_loader_shader;
 
 static Ref<ResourceFormatSaverShaderInclude> resource_saver_shader_include;
 static Ref<ResourceFormatLoaderShaderInclude> resource_loader_shader_include;
+
+static PoseDistance *_pose_distance = nullptr;
 
 void register_scene_types() {
 	OS::get_singleton()->benchmark_begin_measure("Scene", "Register Types");
@@ -660,6 +663,7 @@ void register_scene_types() {
 	GDREGISTER_CLASS(CopyTransformModifier3D);
 	GDREGISTER_CLASS(ConvertTransformModifier3D);
 	GDREGISTER_CLASS(AimModifier3D);
+	GDREGISTER_CLASS(PoseDistance);
 
 	OS::get_singleton()->yield(); // may take time to init
 
@@ -1440,6 +1444,9 @@ void unregister_scene_types() {
 	CanvasItemMaterial::finish_shaders();
 	ColorPicker::finish_shaders();
 	GraphEdit::finish_shaders();
+
+	memdelete(_pose_distance);
+
 	SceneStringNames::free();
 
 	OS::get_singleton()->benchmark_end_measure("Scene", "Unregister Types");
@@ -1450,7 +1457,10 @@ void register_scene_singletons() {
 
 	GDREGISTER_CLASS(ThemeDB);
 
+	_pose_distance = memnew(PoseDistance);
+
 	Engine::get_singleton()->add_singleton(Engine::Singleton("ThemeDB", ThemeDB::get_singleton()));
+	Engine::get_singleton()->add_singleton(Engine::Singleton("PoseDistance", PoseDistance::get_singleton()));
 
 	OS::get_singleton()->benchmark_end_measure("Scene", "Register Singletons");
 }
